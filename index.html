@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Управление пользователями</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            color: #222;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .add-button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .add-button:hover {
+            background: #1d4ed8;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        #message {
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success {
+            display: block !important;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            display: block !important;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        .user-card h2 {
+            margin: 0 0 15px;
+            font-size: 21px;
+        }
+
+        .user-card p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .edit-button,
+        .delete-button {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .edit-button {
+            background: #f59e0b;
+        }
+
+        .edit-button:hover {
+            background: #d97706;
+        }
+
+        .delete-button {
+            background: #ef4444;
+        }
+
+        .delete-button:hover {
+            background: #dc2626;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            grid-column: 1 / -1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-button,
+        .cancel-button {
+            flex: 1;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .save-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #e5e7eb;
+            color: #222;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .add-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Пользователи</h1>
+    <button class="add-button" onclick="openAddModal()">
+        Добавить пользователя
+    </button>
+</header>
+
+<main>
+    <div id="message"></div>
+
+    <div id="users" class="users-grid">
+        <p class="empty">Загрузка...</p>
+    </div>
+</main>
+
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle">Добавить пользователя</h2>
+
+        <form id="userForm">
+            <input type="hidden" id="userId">
+
+            <div class="form-group">
+                <label for="firstname">Имя</label>
+                <input type="text" id="firstname" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lastname">Фамилия</label>
+                <input type="text" id="lastname" required>
+            </div>
+
+            <div class="form-group">
+                <label for="age">Возраст</label>
+                <input type="number" id="age" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone_number">Телефон</label>
+                <input type="text" id="phone_number" required>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Адрес</label>
+                <input type="text" id="address" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-button">
+                    Сохранить
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick="closeModal()"
+                >
+                    Отмена
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://127.0.0.1:8000/users";
+
+    const usersContainer = document.getElementById("users");
+    const modal = document.getElementById("userModal");
+    const form = document.getElementById("userForm");
+    const modalTitle = document.getElementById("modalTitle");
+    const messageBox = document.getElementById("message");
+
+    let users = [];
+
+    async function getUsers() {
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error("Не удалось получить пользователей");
+            }
+
+            users = await response.json();
+
+            showUsers();
+        } catch (error) {
+            usersContainer.innerHTML = `
+                <p class="empty">${error.message}</p>
+            `;
+
+            console.error(error);
+        }
+    }
+
+    function showUsers() {
+        usersContainer.innerHTML = "";
+
+        if (users.length === 0) {
+            usersContainer.innerHTML = `
+                <p class="empty">Пользователей пока нет</p>
+            `;
+            return;
+        }
+
+        users.forEach(user => {
+            usersContainer.innerHTML += `
+                <div class="user-card">
+                    <h2>${user.firstname} ${user.lastname}</h2>
+
+                    <p>
+                        <strong>Возраст:</strong>
+                        ${user.age}
+                    </p>
+
+                    <p>
+                        <strong>Телефон:</strong>
+                        ${user.phone_number}
+                    </p>
+
+                    <p>
+                        <strong>Адрес:</strong>
+                        ${user.address}
+                    </p>
+
+                    <div class="buttons">
+                        <button
+                            class="edit-button"
+                            onclick="openEditModal(${user.id})"
+                        >
+                            Изменить
+                        </button>
+
+                        <button
+                            class="delete-button"
+                            onclick="deleteUser(${user.id})"
+                        >
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function openAddModal() {
+        form.reset();
+
+        document.getElementById("userId").value = "";
+
+        modalTitle.textContent = "Добавить пользователя";
+
+        modal.classList.add("active");
+    }
+
+    function openEditModal(id) {
+        const user = users.find(user => user.id === id);
+
+        if (!user) {
+            showMessage("Пользователь не найден", "error");
+            return;
+        }
+
+        document.getElementById("userId").value = user.id;
+        document.getElementById("firstname").value = user.firstname;
+        document.getElementById("lastname").value = user.lastname;
+        document.getElementById("age").value = user.age;
+        document.getElementById("phone_number").value = user.phone_number;
+        document.getElementById("address").value = user.address;
+
+        modalTitle.textContent = "Изменить пользователя";
+
+        modal.classList.add("active");
+    }
+
+    function closeModal() {
+        modal.classList.remove("active");
+        form.reset();
+    }
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const id = document.getElementById("userId").value;
+
+        const userData = {
+            firstname: document.getElementById("firstname").value,
+            lastname: document.getElementById("lastname").value,
+            age: Number(document.getElementById("age").value),
+            phone_number: document.getElementById("phone_number").value,
+            address: document.getElementById("address").value
+        };
+
+        if (id) {
+            await updateUser(id, userData);
+        } else {
+            await addUser(userData);
+        }
+    });
+
+    async function addUser(userData) {
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(userData)
+            });
+
+            if (!response.ok) {
+                throw new Error("Ошибка при добавлении пользователя");
+            }
+
+            closeModal();
+            showMessage("Пользователь успешно добавлен", "success");
+
+            await getUsers();
+        } catch (error) {
+            showMessage(error.message, "error");
+            console.error(error);
+        }
+    }
+
+    async function updateUser(id, userData) {
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(userData)
+            });
+
+            if (!response.ok) {
+                throw new Error("Ошибка при изменении пользователя");
+            }
+
+            closeModal();
+            showMessage("Пользователь успешно изменён", "success");
+
+            await getUsers();
+        } catch (error) {
+            showMessage(error.message, "error");
+            console.error(error);
+        }
+    }
+
+    async function deleteUser(id) {
+        const confirmed = confirm(
+            "Вы действительно хотите удалить пользователя?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Ошибка при удалении пользователя");
+            }
+
+            showMessage("Пользователь удалён", "success");
+
+            await getUsers();
+        } catch (error) {
+            showMessage(error.message, "error");
+            console.error(error);
+        }
+    }
+
+    function showMessage(text, type) {
+        messageBox.textContent = text;
+        messageBox.className = type;
+
+        setTimeout(() => {
+            messageBox.className = "";
+            messageBox.style.display = "none";
+        }, 3000);
+    }
+
+    modal.addEventListener("click", function(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    getUsers();
+</script>
+
+</body>
+</html>
